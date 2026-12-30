@@ -32,7 +32,15 @@ via Glance's documented `theme.custom-css-file`.
 > `assets/user.css` with `cards.css` and change nothing. Everything
 > below is for other layouts, and for the optional `tabs.js`.
 
-0. Get the files **pinned to a release** (never a moving branch):
+0. Get the files **pinned to a release** (never a moving branch) —
+   either as one tarball (CSS + JS + template examples):
+
+   ```bash
+   curl -fsSL -o glance-material-cards.tar.gz https://github.com/MunhozThiago/glance-material-cards/releases/download/v0.6.1/glance-material-cards-v0.6.1.tar.gz
+   tar xzf glance-material-cards.tar.gz
+   ```
+
+   or file by file:
 
    ```bash
    curl -fsSL -o cards.css https://raw.githubusercontent.com/MunhozThiago/glance-material-cards/v0.6.1/cards.css
