@@ -79,7 +79,7 @@ via Glance's documented `theme.custom-css-file`.
 
    ```yaml
    - title: Headlamp
-     url: http://192.0.2.10:30083
+     url: http://192.0.2.10:8001
      icon: di:kubernetes
      description: Kubernetes web UI
    ```

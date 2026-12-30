@@ -17,11 +17,11 @@
             - title: Cluster
               links:
                 - title: Headlamp
-                  url: http://192.0.2.10:30083
+                  url: http://192.0.2.10:8001
                   icon: di:kubernetes
                   description: Kubernetes web UI
                 - title: Registry
-                  url: http://192.0.2.10:30500
+                  url: http://192.0.2.10:8002
                   icon: si:docker
                   description: In-cluster image registry
             - title: Apps

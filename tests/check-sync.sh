@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Verify a deployment manifest embeds the exact repo cards.css/tabs.js.
-# Usage: tests/check-sync.sh [path-to-glance.yaml]
-# Default: ../infra/cluster/apps/glance/glance.yaml (if you keep your
-# manifests in a sibling checkout; pass an explicit path otherwise).
+# Usage: tests/check-sync.sh <path-to-glance.yaml>  (required, no default)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-TARGET="${1:-../infra/cluster/apps/glance/glance.yaml}"
+TARGET="${1:?usage: check-sync.sh <path-to-glance.yaml>}"
 python3 - "$TARGET" <<'PY'
 import sys, yaml
 path = sys.argv[1]
