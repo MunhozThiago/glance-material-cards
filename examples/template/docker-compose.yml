@@ -1,0 +1,9 @@
+# Volumes-only patch for the stock docker-compose-template service.
+# Keep the template's existing ports:/env_file:/image: lines untouched;
+# only add the assets mount below (and keep image pinned to a version
+# you have tested — this pack is verified on Glance v0.8.0 and v0.8.8).
+services:
+  glance:
+    volumes:
+      - ./config:/app/config:ro
+      - ./assets:/app/assets:ro

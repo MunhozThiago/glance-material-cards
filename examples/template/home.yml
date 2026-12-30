@@ -1,0 +1,32 @@
+# Example page file for the split docker-compose-template layout.
+# NOTE: like upstream's home.yml, this file is a page LIST fragment
+# (starts with "- name:") because glance.yml pulls it in via $include
+# as a pages[] entry. In a single-file glance.yml, indent the same
+# content under `pages:` instead (see example-bookmarks.yml).
+- name: Home
+  columns:
+    - size: small
+      widgets:
+        - type: clock
+          hour-format: 24h
+        - type: calendar
+    - size: full
+      widgets:
+        - type: bookmarks
+          groups:
+            - title: Cluster
+              links:
+                - title: Headlamp
+                  url: http://192.0.2.10:30083
+                  icon: di:kubernetes
+                  description: Kubernetes web UI
+                - title: Registry
+                  url: http://192.0.2.10:30500
+                  icon: si:docker
+                  description: In-cluster image registry
+            - title: Apps
+              links:
+                - title: Home Assistant
+                  url: http://192.0.2.10:8123
+                  icon: si:homeassistant
+                  description: Home automation

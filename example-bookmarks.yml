@@ -1,0 +1,32 @@
+# Example bookmarks widget enriched for cards.css.
+# Where it goes: paste as one entry under pages[].columns[].widgets[] in
+# glance.yml, or save as its own file and pull it in with
+#   widgets:
+#     - $include: bookmarks.yml
+# Icons: Glance's si: (Simple Icons) / di: (Dashboard Icons) prefixes are
+# loaded from a CDN in the browser; for a LAN-only instance, download the
+# SVGs into your assets folder and reference them as /assets/<name>.svg.
+# A link without `icon:` renders as a text-forward card.
+# Group headings use `title:` (not `name:`).
+- type: bookmarks
+  # css-class: mc-tall   # uncomment for the tall-card density variant
+  groups:
+    - title: Cluster
+      links:
+        - title: Headlamp
+          url: http://192.0.2.10:30083
+          icon: di:kubernetes
+          description: Kubernetes web UI
+        - title: Registry
+          url: http://192.0.2.10:30500
+          icon: si:docker
+          description: In-cluster image registry
+    - title: Apps
+      links:
+        - title: Home Assistant
+          url: http://192.0.2.10:8123
+          icon: si:homeassistant
+          description: Home automation
+        - title: Reading (no icon)
+          url: http://example.com
+          description: Iconless fallback — no dead icon slot.

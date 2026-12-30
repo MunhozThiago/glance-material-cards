@@ -1,0 +1,26 @@
+# Example main config for Glance's docker-compose-template layout
+# (config/glance.yml + config/home.yml). Copy the marked lines into your
+# existing glance.yml — do not duplicate keys.
+server:
+  assets-path: /app/assets   # already set by the stock template; keep it
+
+theme:
+  # REPLACE the stock `custom-css-file: /assets/user.css` line with this
+  # (or just overwrite assets/user.css with cards.css and change nothing).
+  custom-css-file: /assets/cards.css
+  presets:
+    catppuccin-mocha:        # optional — see theme-presets.yml, paste yours here
+      background-color: 240 21 15
+      contrast-multiplier: 1.2
+      primary-color: 217 92 83
+      positive-color: 115 54 76
+      negative-color: 347 70 65
+
+# Optional tabs.js module (search/recents/stars). Bump ?v= on every upgrade.
+document:
+  head: |
+    <script>if(['/','/home'].indexOf(location.pathname)>=0)document.documentElement.classList.add('mc-home')</script>
+    <script src="/assets/tabs.js?v=0.6.1"></script>
+
+pages:
+  - $include: home.yml

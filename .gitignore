@@ -1,0 +1,3 @@
+# Local Glance assets copies / scratch — never commit an instance's assets
+assets/
+*.local

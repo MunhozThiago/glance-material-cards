@@ -1,0 +1,425 @@
+/* glance-material-cards — Material You-inspired cards for Glance's bookmarks
+ * widget. Verified on Glance v0.8.0 and v0.8.8; other versions untested.
+ *
+ * Install: copy to your Glance assets folder, then in glance.yml:
+ *   server:
+ *     assets-path: /app/assets          # filesystem path in the container
+ *   theme:
+ *     custom-css-file: /assets/cards.css  # URL path served under /assets/
+ * See README.md. No remote imports, no external loads, no webfonts — by design.
+ *
+ * Colors are CONSUMED from Glance's own variables (scoped --mc-* below);
+ * this file never redefines upstream :root variables, so any Glance theme
+ * preset (light/dark) recolours the cards automatically.
+ */
+
+/* ---- design tokens (density variants) ---------------------------------- */
+.widget-type-bookmarks {
+  --mc-radius: 1.6rem;          /* compact card-rows (default) */
+  --mc-pad: 1.4rem;
+  --mc-gap: 1.2rem;
+  --mc-icon: 4.8rem;
+  --mc-icon-img: 2.6rem;
+  --mc-min-height: 8.8rem;
+  --mc-max-width: 36rem; /* 360px at the 10px root; scales with Glance's mobile root drop */
+  --mc-title-size: 1.6rem;
+  --mc-desc-size: 1.4rem;
+  --mc-card-bg: var(--color-widget-background-highlight);
+  --mc-card-bg: color-mix(in srgb, var(--color-widget-background-highlight) 94%, var(--color-primary) 4%);
+  --mc-card-hover-bg: var(--color-widget-background-highlight);
+  --mc-card-hover-bg: color-mix(in srgb, var(--color-widget-background-highlight) 82%, var(--color-primary) 10%);
+  --mc-border: var(--color-widget-content-border);
+  --mc-shadow: 0 1px 2px rgb(0 0 0 / 0.24), 0 4px 14px rgb(0 0 0 / 0.14);
+  --mc-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.26), 0 10px 28px rgb(0 0 0 / 0.2);
+  --mc-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Tall-card variant: add `css-class: mc-tall` to the bookmarks widget. */
+.widget-type-bookmarks.mc-tall {
+  --mc-radius: 2.2rem;
+  --mc-pad: 2rem;
+  --mc-icon: 6rem;
+  --mc-icon-img: 3.4rem;
+  --mc-min-height: 11rem;
+  --mc-title-size: 1.8rem;
+}
+
+/* ---- neutralize upstream group columns/separators ---------------------- */
+/* .dynamic-columns / .list-with-separator are upstream internals (fragile,
+ * see docs/TESTING.md). We keep the group columns but drop their rules. */
+.widget-type-bookmarks .dynamic-columns {
+  gap: 2rem;
+}
+.widget-type-bookmarks .bookmarks-group {
+  border-left: 0;
+  padding-left: 0;
+}
+/* Upstream mobile (<600px container) adds border-top/padding-top/margin-top
+ * separators between groups — reset with winning specificity. */
+.widget-type-bookmarks .dynamic-columns.list-with-separator > .bookmarks-group:not(:first-child) {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.widget-type-bookmarks .bookmarks-group-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bookmarks-group-color, var(--color-primary));
+  margin-bottom: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---- card list ---------------------------------------------------------- */
+.widget-type-bookmarks ul.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-gap);
+}
+.widget-type-bookmarks ul.list > li {
+  /* reset upstream .list > *:not(:first-child) margin-top */
+  margin: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--mc-min-height);
+  max-width: var(--mc-max-width);
+  padding: var(--mc-pad);
+  background: var(--mc-card-bg);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  box-shadow: var(--mc-shadow);
+  transition: transform 0.18s var(--mc-ease), box-shadow 0.18s var(--mc-ease),
+    background-color 0.18s var(--mc-ease);
+  animation: mc-card-in 0.3s var(--mc-ease) backwards;
+}
+.widget-type-bookmarks ul.list > li:nth-child(2) { animation-delay: 35ms; }
+.widget-type-bookmarks ul.list > li:nth-child(3) { animation-delay: 70ms; }
+.widget-type-bookmarks ul.list > li:nth-child(4) { animation-delay: 105ms; }
+.widget-type-bookmarks ul.list > li:nth-child(5) { animation-delay: 140ms; }
+.widget-type-bookmarks ul.list > li:nth-child(6) { animation-delay: 175ms; }
+.widget-type-bookmarks ul.list > li:nth-child(7) { animation-delay: 210ms; }
+.widget-type-bookmarks ul.list > li:nth-child(8) { animation-delay: 245ms; }
+.widget-type-bookmarks ul.list > li:nth-child(n+9) { animation-delay: 245ms; }
+/* NOTE: nth-child is per-group <ul>, so groups stagger in parallel (done by
+ * Glance's static HTML), and items past the 8th share the last delay. */
+
+@keyframes mc-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ---- icon chip ---------------------------------------------------------- */
+.widget-type-bookmarks .bookmarks-icon-container {
+  flex: none;
+  width: var(--mc-icon);
+  height: var(--mc-icon);
+  display: grid;
+  place-items: center;
+  margin-block: 0;
+  padding: 0;
+  opacity: 1;
+  border-radius: calc(var(--mc-icon) * 0.3);
+  background: color-mix(in srgb, var(--bookmarks-group-color, var(--color-primary)) 16%, var(--color-widget-background-highlight));
+  transition: transform 0.18s var(--mc-ease);
+}
+/* Upstream hides lazy imgs until its JS adds .loaded — specificity (0,2,1)
+ * via img[loading=lazy]:not(.loaded,.cached). Match it (we load last) so
+ * dynamically injected icons (search/recents) are visible too. */
+.widget-type-bookmarks img.bookmarks-icon {
+  width: var(--mc-icon-img);
+  height: var(--mc-icon-img);
+  opacity: 1;
+}
+.widget-type-bookmarks li > .flex {
+  gap: 1.4rem;
+}
+
+/* ---- title link: stretched over the whole card -------------------------- */
+/* Upstream markup: <a> wraps only the title; icon/description are siblings.
+ * ::before (unused upstream on this element) becomes the stretched-link
+ * overlay; the upstream ::after arrow is kept and re-anchored to the card. */
+.widget-type-bookmarks a.bookmarks-link {
+  font-size: var(--mc-title-size);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-highlight);
+  overflow-wrap: anywhere;
+}
+.widget-type-bookmarks a.bookmarks-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--mc-radius);
+}
+.widget-type-bookmarks a.bookmarks-link:not(.bookmarks-link-no-arrow)::after {
+  position: absolute;
+  top: calc(var(--mc-pad) - 0.3rem);
+  right: calc(var(--mc-pad) + 3.4rem); /* leave room for the star button */
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--bookmarks-group-color, var(--color-primary));
+  opacity: 0.85;
+  transition: transform 0.18s var(--mc-ease), opacity 0.18s var(--mc-ease);
+}
+.widget-type-bookmarks a.bookmarks-link:visited {
+  color: var(--color-text-highlight); /* same contrast as unvisited */
+}
+
+/* ---- COMPAT SHIM (fragile, isolated on purpose) ------------------------- */
+/* Glance v0.8.0 emits the description as a bare <div class="margin-bottom-5">
+ * with no semantic class. This is the one selector upstream may break;
+ * if it matches nothing, descriptions render unstyled below the title row
+ * and the card still works. Keep ALL such guesses in this block only. */
+.widget-type-bookmarks li > div:not(.flex) {
+  margin-top: 0.5rem;
+  font-size: var(--mc-desc-size);
+  line-height: 1.45;
+  color: var(--color-text-base);
+  overflow-wrap: anywhere;
+}
+.widget-type-bookmarks li:has(.bookmarks-icon-container) > div:not(.flex) {
+  padding-left: calc(var(--mc-icon) + 1.4rem);
+}
+/* ---- end compat shim ----------------------------------------------------- */
+
+/* ---- interaction states ------------------------------------------------- */
+@media (hover: hover) {
+  .widget-type-bookmarks ul.list > li:hover {
+    transform: translateY(-2px);
+    background: var(--mc-card-hover-bg);
+    box-shadow: var(--mc-shadow-hover);
+  }
+  .widget-type-bookmarks ul.list > li:hover .bookmarks-icon-container {
+    transform: scale(1.06);
+  }
+  .widget-type-bookmarks ul.list > li:hover a.bookmarks-link:not(.bookmarks-link-no-arrow)::after {
+    transform: translate(2px, -2px);
+    opacity: 1;
+  }
+}
+.widget-type-bookmarks ul.list > li:active {
+  transform: translateY(0) scale(0.995);
+  transition-duration: 0.1s;
+}
+/* Focus ring lives on the card (the <a> alone would outline only the title).
+ * Gated on :has() support: without it, upstream's own :focus-visible outline
+ * on the link remains the fallback — never remove it unconditionally. */
+@supports selector(:has(*)) {
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .widget-type-bookmarks a.bookmarks-link:focus-visible {
+    outline: none;
+  }
+  /* Keyboard parity with hover: same icon/arrow micro-motion on focus. */
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) .bookmarks-icon-container {
+    transform: scale(1.06);
+  }
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) a.bookmarks-link:not(.bookmarks-link-no-arrow)::after {
+    transform: translate(2px, -2px);
+    opacity: 1;
+  }
+}
+
+/* ---- accessibility: motion off means OFF; forced-colors keeps a border -- */
+
+/* ---- Grid layout (every page) ------------------------------------------- */
+/* Bookmark lists (Favorites, category tabs, Recents, search results) render
+ * as a responsive card grid instead of a single stacked column. */
+.widget-type-bookmarks ul.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 36rem), 1fr));
+}
+.widget-type-bookmarks ul.list > li {
+  max-width: none;
+  width: 100%;
+}
+
+/* ---- favorite star (tabs.js, every card) -------------------------------- */
+.widget-type-bookmarks .mc-star {
+  position: absolute;
+  top: calc(var(--mc-pad) - 0.35rem);
+  right: var(--mc-pad);
+  z-index: 3; /* above the stretched-link ::before overlay */
+  width: 4.4rem;
+  height: 4.4rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-base);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.18s var(--mc-ease), color 0.18s var(--mc-ease), background-color 0.18s var(--mc-ease);
+}
+.widget-type-bookmarks .mc-star:hover {
+  background: color-mix(in srgb, var(--color-primary) 16%, transparent);
+  transform: scale(1.08);
+}
+.widget-type-bookmarks .mc-star:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.widget-type-bookmarks .mc-star[aria-pressed="true"] {
+  color: var(--color-primary);
+}
+
+/* ---- optional tabs.js widgets (search + recents), see tabs.js ---------- */
+.mc-injected .mc-search-input {
+  width: 100%;
+  font: inherit;
+  font-size: max(16px, var(--mc-title-size)); /* >=16px: no iOS focus zoom */
+  color: var(--color-text-highlight);
+  background: var(--color-widget-background-highlight);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius);
+  padding: 1.2rem 1.4rem;
+}
+.mc-injected .mc-search-input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.mc-injected .mc-hint,
+.mc-injected .mc-empty {
+  margin-top: 0.8rem;
+  font-size: var(--mc-desc-size);
+  line-height: 1.45;
+  color: var(--color-text-base);
+}
+.mc-injected .mc-results-wrap {
+  margin-top: 1.2rem;
+}
+/* Results re-render per keystroke: don't replay the entrance animation. */
+.mc-injected .mc-results-wrap li {
+  animation: none;
+}
+.mc-injected li.mc-active {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Light presets: softer shadow, and give icon chips a hairline edge so
+ * pale/white glyphs (e.g. Vikunja) keep internal contrast on light grounds. */
+html[data-scheme="light"] .widget-type-bookmarks {
+  --mc-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 14px rgb(0 0 0 / 0.06);
+  --mc-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.1), 0 10px 28px rgb(0 0 0 / 0.1);
+}
+html[data-scheme="light"] .widget-type-bookmarks .bookmarks-icon-container {
+  border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+@media (forced-colors: active) {
+  .widget-type-bookmarks ul.list > li {
+    border: 1px solid ButtonText;
+    box-shadow: none;
+  }
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
+/* ---- injected-card details (tabs.js): group label, toast, empty states -- */
+.mc-group-label {
+  display: none;
+}
+.mc-injected .mc-group-label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bookmarks-group-color, var(--color-primary));
+}
+.mc-empty-widget .widget-content {
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+.mc-empty-widget .mc-empty {
+  margin-top: 0;
+}
+.mc-escape-btn {
+  margin-top: 1rem;
+  font: inherit;
+  font-size: var(--mc-desc-size);
+  color: var(--color-primary);
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+}
+.mc-escape-btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.mc-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 2.4rem;
+  transform: translate(-50%, 8px);
+  z-index: 999;
+  background: var(--color-primary);
+  color: var(--color-background);
+  font-size: 1.4rem;
+  font-weight: 600;
+  padding: 0.9rem 1.8rem;
+  border-radius: 999px;
+  box-shadow: var(--mc-shadow-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s var(--mc-ease), transform 0.25s var(--mc-ease);
+}
+.mc-toast-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.mc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (hover: none) {
+  .mc-hint { display: none; }
+}
+@media (forced-colors: active) {
+  .widget-type-bookmarks .mc-star { border-color: ButtonText; }
+  .widget-type-bookmarks .mc-star[aria-pressed="true"] { color: Highlight; }
+}
+
+/* Reduced motion last: it must win over every animation/transition above. */
+@media (prefers-reduced-motion: reduce) {
+  .widget-type-bookmarks ul.list > li,
+  .widget-type-bookmarks .bookmarks-icon-container,
+  .widget-type-bookmarks .mc-star,
+  .mc-toast,
+  .widget-type-bookmarks a.bookmarks-link:not(.bookmarks-link-no-arrow)::after {
+    animation: none;
+    transition: none;
+  }
+  .widget-type-bookmarks ul.list > li:hover,
+  .widget-type-bookmarks ul.list > li:active,
+  .widget-type-bookmarks ul.list > li:hover .bookmarks-icon-container,
+  .widget-type-bookmarks ul.list > li:hover a.bookmarks-link:not(.bookmarks-link-no-arrow)::after,
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) .bookmarks-icon-container,
+  .widget-type-bookmarks ul.list > li:has(a.bookmarks-link:focus-visible) a.bookmarks-link:not(.bookmarks-link-no-arrow)::after,
+  .widget-type-bookmarks .mc-star:hover {
+    transform: none;
+  }
+}

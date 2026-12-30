@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stylesheet + JS gate (no remote loads, size budget, syntax)
+        run: bash tests/check.sh
+      - name: YAML examples parse
+        run: |
+          python3 -c "
+          import glob, yaml
+          files = ['theme-presets.yml', 'example-bookmarks.yml'] + sorted(glob.glob('examples/**/*.yml', recursive=True))
+          for f in files:
+              yaml.safe_load(open(f))
+          print('YAML OK:', len(files), 'files')
+          "
